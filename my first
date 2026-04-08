@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kakeoppskrifter 🎂</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ffe4f0 0%, #f3e8ff 50%, #e8f8f0 100%);
+      min-height: 100vh;
+      color: #4a3560;
+    }
+
+    /* ===== SCREENS ===== */
+    .screen { display: none; padding: 1.5rem; max-width: 600px; margin: 0 auto; }
+    .screen.active { display: block; animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ===== LANGUAGE BAR ===== */
+    #lang-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(8px);
+      padding: 0.6rem 1rem;
+      display: flex; justify-content: flex-end; gap: 0.4rem;
+      border-bottom: 1px solid rgba(200,160,220,0.3);
+    }
+    .lang-btn {
+      border: 2px solid #d8a8e8;
+      background: white; color: #7a4a9a;
+      border-radius: 20px; padding: 0.25rem 0.75rem;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lang-btn:hover, .lang-btn.active {
+      background: #d8a8e8; color: white;
+    }
+
+    /* ===== HEADER ===== */
+    .app-header { text-align: center; padding: 2rem 0 1.5rem; }
+    .app-header .emoji-title { font-size: 3.5rem; display: block; margin-bottom: 0.5rem; animation: bounce 2s infinite; }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .app-header h1 { font-size: 2rem; font-weight: 800; color: #7a4a9a; text-shadow: 0 2px 8px rgba(200,100,200,0.2); }
+    .app-header p { color: #a07ac0; margin-top: 0.4rem; font-size: 0.95rem; }
+
+    /* ===== CAKE CARDS ===== */
+    .cake-grid { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+    .cake-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.2rem 1.5rem;
+      display: flex; align-items: center; gap: 1rem;
+      box-shadow: 0 4px 20px rgba(180,100,200,0.12);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 2px solid transparent;
+    }
+    .cake-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(180,100,200,0.22); border-color: #e8c0f8; }
+    .cake-card.locked { opacity: 0.75; filter: grayscale(0.3); }
+    .cake-card.locked:hover { border-color: #f0c0d8; }
+    .cake-icon { font-size: 2.8rem; flex-shrink: 0; }
+    .cake-info { flex: 1; }
+    .cake-info h2 { font-size: 1.15rem; font-weight: 700; color: #5a3580; }
+    .cake-info p { font-size: 0.85rem; color: #a090c0; margin-top: 2px; }
+    .cake-badge {
+      font-size: 1.4rem;
+      padding: 0.4rem;
+      border-radius: 12px;
+    }
+    .cake-badge.unlocked { color: #4caf7d; background: #e8f8ef; }
+    .cake-badge.locked-icon { color: #c080d0; background: #f5e8ff; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      border: none; border-radius: 50px; cursor: pointer;
+      font-size: 1rem; font-weight: 700; padding: 0.8rem 2rem;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #c879e8, #9b59c4);
+      color: white; box-shadow: 0 4px 16px rgba(180,80,220,0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 22px rgba(180,80,220,0.45); transform: translateY(-2px); }
+    .btn-success {
+      background: linear-gradient(135deg, #56c98a, #3aaa70);
+      color: white; box-shadow: 0 4px 16px rgba(60,180,120,0.3);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #f06090, #d84070);
+      color: white; box-shadow: 0 4px 14px rgba(220,80,120,0.3);
+    }
+    .btn-back {
+      background: white; color: #8a5ab0;
+      border: 2px solid #d8b0f0; box-shadow: none;
+      padding: 0.6rem 1.4rem; font-size: 0.9rem;
+    }
+    .btn-back:hover { background: #f5e8ff; }
+
+    /* ===== RECIPE SCREEN ===== */
+    .recipe-hero { text-align: center; font-size: 5rem; margin: 1rem 0 0.5rem; }
+    .recipe-title { text-align: center; font-size: 1.8rem; font-weight: 800; color: #6a3a90; }
+    .recipe-section {
+      background: white; border-radius: 18px; padding: 1.2rem 1.5rem;
+      margin: 1rem 0; box-shadow: 0 3px 16px rgba(160,80,200,0.1);
+    }
+    .recipe-section h3 { color: #8a4ab0; font-size: 1rem; font-weight: 700; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .recipe-section ul { padding-left: 1.2rem; }
+    .recipe-section li { color: #5a4080; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    .step { display: flex; gap: 0.8rem; margin-bottom: 0.9rem; align-items: flex-start; }
+    .step-num {
+      background: linear-gradient(135deg, #d898f0, #b060d8);
+      color: white; border-radius: 50%; min-width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+    }
+    .step-text { color: #5a4080; font-size: 0.95rem; line-height: 1.5; }
+
+    /* ===== MINIGAME SCREEN ===== */
+    .game-header { text-align: center; margin-bottom: 1.5rem; }
+    .game-header h2 { font-size: 1.5rem; color: #7a3aa0; font-weight: 800; }
+    .game-header p { color: #a080c0; margin-top: 0.3rem; }
+    .game-card {
+      background: white; border-radius: 24px; padding: 2rem;
+      box-shadow: 0 6px 28px rgba(160,80,200,0.15);
+      text-align: center; margin: 0 auto; max-width: 420px;
+    }
+
+    /* Reaction game */
+    #reaction-area {
+      border-radius: 18px; padding: 3rem 2rem; cursor: pointer;
+      transition: background 0.1s; user-select: none;
+      font-size: 1.8rem; font-weight: 800;
+    }
+    #reaction-area.waiting { background: #f0d8ff; color: #9060c0; }
+    #reaction-area.ready { background: #c8f0d8; color: #2a7a50; animation: pulseGreen 0.4s; }
+    #reaction-area.too-soon { background: #ffd0d8; color: #c03050; }
+    @keyframes pulseGreen { 0% { transform: scale(0.97); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+    #reaction-timer { font-size: 0.85rem; color: #a080c0; margin-top: 0.8rem; }
+
+    /* Button game */
+    .btn-game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1.2rem 0; }
+    .btn-game-option {
+      border: 3px solid transparent; border-radius: 16px; padding: 1rem;
+      font-size: 2rem; cursor: pointer; background: #f5e8ff;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .btn-game-option:hover { transform: scale(1.07); border-color: #d0a0f0; background: #ede0ff; }
+    .btn-game-option.correct { background: #d0f5e0; border-color: #4caf7d; animation: correctPop 0.3s; }
+    .btn-game-option.wrong { background: #ffd8e0; border-color: #f06080; animation: shake 0.3s; }
+    @keyframes correctPop { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    #btn-game-question { font-size: 1.1rem; font-weight: 700; color: #5a3080; margin-bottom: 0.5rem; }
+    #btn-game-score { font-size: 0.85rem; color: #a080c0; margin-top: 0.5rem; }
+
+    /* Result */
+    .game-result { margin-top: 1.5rem; padding: 1.2rem; border-radius: 16px; }
+    .game-result.win { background: #e0f8ec; border: 2px solid #6dcd96; }
+    .game-result.lose { background: #fce8ee; border: 2px solid #f088a8; }
+    .game-result h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.4rem; }
+    .game-result.win h3 { color: #2a7a50; }
+    .game-result.lose h3 { color: #c0305a; }
+    .game-result p { font-size: 0.9rem; color: #7a6090; }
+    .result-buttons { display: flex; gap: 0.75rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+
+    /* ===== CONFETTI ===== */
+    .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; overflow: hidden; }
+    .confetti-piece {
+      position: absolute; width: 10px; height: 14px; border-radius: 3px;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ===== MISC ===== */
+    .text-center { text-align: center; }
+    .mt { margin-top: 1rem; }
+    .mb { margin-bottom: 1rem; }
+    .hidden { display: none !important; }
+    .progress-bar-wrap { background: #ede0ff; border-radius: 20px; height: 8px; margin: 1rem 0 0.4rem; overflow: hidden; }
+    .progress-bar { background: linear-gradient(90deg, #c878e8, #9050c8); height: 100%; border-radius: 20px; transition: width 0.3s; }
+
+    @media (max-width: 400px) {
+      .btn-game-grid { grid-template-columns: 1fr 1fr; }
+      .cake-card { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Language selector bar -->
+<div id="lang-bar">
+  <button class="lang-btn active" onclick="setLang('no')">🇳🇴 NO</button>
+  <button class="lang-btn" onclick="setLang('en')">🇬🇧 EN</button>
+  <button class="lang-btn" onclick="setLang('es')">🇪🇸 ES</button>
+  <button class="lang-btn" onclick="setLang('de')">🇩🇪 DE</button>
+</div>
+
+<!-- SCREEN: Main -->
+<div id="screen-main" class="screen active">
+  <div class="app-header">
+    <span class="emoji-title">🎂</span>
+    <h1 data-i18n="title">Kakeoppskrifter</h1>
+    <p data-i18n="subtitle">Spill minispill for å låse opp oppskrifter!</p>
+  </div>
+  <div class="cake-grid" id="cake-list"></div>
+</div>
+
+<!-- SCREEN: Minigame -->
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <h2 data-i18n="game_title">🎮 Minigame</h2>
+    <p id="game-for-label"></p>
+  </div>
+  <div class="game-card">
+
+    <!-- Reaction game -->
+    <div id="game-reaction" class="hidden">
+      <p data-i18n="reaction_instruction" style="color:#7a3aa0;margin-bottom:1rem;font-size:0.95rem;"></p>
+      <div id="reaction-area" class="waiting" onclick="reactionClick()">
+        <span id="reaction-text">👀</span>
+      </div>
+      <div id="reaction-timer"></div>
+    </div>
+
+    <!-- Button game -->
+    <div id="game-buttons" class="hidden">
+      <p id="btn-game-question"></p>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="btn-progress" style="width:0%"></div></div>
+      <div class="btn-game-grid" id="btn-options"></div>
+      <div id="btn-game-score"></div>
+    </div>
+
+    <!-- Result -->
+    <div id="game-result" class="game-result hidden">
+      <h3 id="result-title"></h3>
+      <p id="result-msg"></p>
+      <div class="result-buttons">
+        <button class="btn btn-primary" id="result-retry-btn" onclick="startGame()"></button>
+        <button class="btn btn-back" onclick="goHome()">← <span data-i18n="back">Tilbake</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Recipe -->
+<div id="screen-recipe" class="screen">
+  <div class="recipe-hero" id="recipe-icon"></div>
+  <h1 class="recipe-title" id="recipe-name"></h1>
+  <div class="recipe-section">
+    <h3 data-i18n="ingredients">Ingredienser</h3>
+    <ul id="recipe-ingredients"></ul>
+  </div>
+  <div class="recipe-section">
+    <h3 data-i18n="steps">Fremgangsmåte</h3>
+    <div id="recipe-steps"></div>
+  </div>
+  <div class="text-center mt mb">
+    <button class="btn btn-back" onclick="goHome()">← <span data-i18n="back">Tilbake</span></button>
+  </div>
+</div>
+
+<!-- Confetti container -->
+<div class="confetti-container" id="confetti-container"></div>
+
+<script>
+  /* ====================================================
+     TRANSLATIONS
+  ==================================================== */
+  const T = {
+    no: {
+      title: "Kakeoppskrifter",
+      subtitle: "Spill minispill for å låse opp oppskrifter!",
+      game_title: "🎮 Minigame",
+      unlock_to: "Lås opp:",
+      locked: "Låst – klikk for å spille!",
+      unlocked: "Åpne oppskrift",
+      ingredients: "Ingredienser",
+      steps: "Fremgangsmåte",
+      back: "Tilbake",
+      reaction_instruction: "Vent til feltet blir GRØNT – trykk da så fort du kan!",
+      reaction_wait: "⏳ Venter...",
+      reaction_go: "🟢 TRYKK NÅ!",
+      reaction_toosoon: "😬 For tidlig!",
+      reaction_time: "Din tid: ",
+      reaction_ms: " ms",
+      reaction_win_title: "🎉 Du klarte det!",
+      reaction_win_msg: "Lynrask! Oppskriften er låst opp.",
+      reaction_lose_title: "😅 Prøv igjen!",
+      reaction_lose_msg: "Litt for treg eller trykket for tidlig. Prøv en gang til!",
+      btn_win_title: "🎉 Perfekt!",
+      btn_win_msg: "Alle svar riktige! Oppskriften er din.",
+      btn_lose_title: "😬 Ikke helt!",
+      btn_lose_msg: "Du trengte {needed} riktige, men fikk {got}. Prøv igjen!",
+      btn_score: "Riktige: {got} / {total}",
+      btn_question_fruit: "🍓 Hvilken er {target}?",
+      btn_question_number: "Velg tallet: {target}",
+      retry: "Prøv igjen",
+    },
+    en: {
+      title: "Cake Recipes",
+      subtitle: "Play a mini-game to unlock each recipe!",
+      game_title: "🎮 Mini-Game",
+      unlock_to: "Unlock:",
+      locked: "Locked – click to play!",
+      unlocked: "Open recipe",
+      ingredients: "Ingredients",
+      steps: "Instructions",
+      back: "Back",
+      reaction_instruction: "Wait until the box turns GREEN – then tap as fast as you can!",
+      reaction_wait: "⏳ Waiting...",
+      reaction_go: "🟢 TAP NOW!",
+      reaction_toosoon: "😬 Too soon!",
+      reaction_time: "Your time: ",
+      reaction_ms: " ms",
+      reaction_win_title: "🎉 You did it!",
+      reaction_win_msg: "Lightning fast! The recipe is now unlocked.",
+      reaction_lose_title: "😅 Try again!",
+      reaction_lose_msg: "Too slow or too soon. Give it another shot!",
+      btn_win_title: "🎉 Perfect!",
+      btn_win_msg: "All answers correct! The recipe is yours.",
+      btn_lose_title: "😬 Not quite!",
+      btn_lose_msg: "You needed {needed} correct, but got {got}. Try again!",
+      btn_score: "Correct: {got} / {total}",
+      btn_question_fruit: "🍓 Which one is {target}?",
+      btn_question_number: "Pick the number: {target}",
+      retry: "Try Again",
+    },
+    es: {
+      title: "Recetas de Pasteles",
+      subtitle: "¡Juega un minijuego para desbloquear cada receta!",
+      game_title: "🎮 Minijuego",
+      unlock_to: "Desbloquear:",
+      locked: "Bloqueado – ¡pulsa para jugar!",
+      unlocked: "Abrir receta",
+      ingredients: "Ingredientes",
+      steps: "Preparación",
+      back: "Volver",
+      reaction_instruction: "¡Espera a que el cuadro se ponga VERDE y pulsa lo más rápido que puedas!",
+      reaction_wait: "⏳ Espera...",
+      reaction_go: "🟢 ¡PULSA AHORA!",
+      reaction_toosoon: "😬 ¡Demasiado pronto!",
+      reaction_time: "Tu tiempo: ",
+      reaction_ms: " ms",
+      reaction_win_title: "🎉 ¡Lo lograste!",
+      reaction_win_msg: "¡Rapidísimo! La receta está desbloqueada.",
+      reaction_lose_title: "😅 ¡Inténtalo de nuevo!",
+      reaction_lose_msg: "Demasiado lento o demasiado pronto. ¡Prueba otra vez!",
+      btn_win_title: "🎉 ¡Perfecto!",
+      btn_win_msg: "¡Todas las respuestas correctas! La receta es tuya.",
+      btn_lose_title: "😬 ¡Casi!",
+      btn_lose_msg: "Necesitabas {needed} correctas, pero conseguiste {got}. ¡Inténtalo de nuevo!",
+      btn_score: "Correctas: {got} / {total}",
+      btn_question_fruit: "🍓 ¿Cuál es {target}?",
+      btn_question_number: "Elige el número: {target}",
+      retry: "Intentar de nuevo",
+    },
+    de: {
+      title: "Kuchenrezepte",
+      subtitle: "Spiele ein Minispiel, um jedes Rezept freizuschalten!",
+      game_title: "🎮 Minispiel",
+      unlock_to: "Freischalten:",
+      locked: "Gesperrt – klicken zum Spielen!",
+      unlocked: "Rezept öffnen",
+      ingredients: "Zutaten",
+      steps: "Zubereitung",
+      back: "Zurück",
+      reaction_instruction: "Warte, bis das Feld GRÜN wird – dann so schnell wie möglich klicken!",
+      reaction_wait: "⏳ Warten...",
+      reaction_go: "🟢 JETZT KLICKEN!",
+      reaction_toosoon: "😬 Zu früh!",
+      reaction_time: "Deine Zeit: ",
+      reaction_ms: " ms",
+      reaction_win_title: "🎉 Geschafft!",
+      reaction_win_msg: "Blitzschnell! Das Rezept ist freigeschaltet.",
+      reaction_lose_title: "😅 Nochmal versuchen!",
+      reaction_lose_msg: "Zu langsam oder zu früh. Versuche es noch einmal!",
+      btn_win_title: "🎉 Perfekt!",
+      btn_win_msg: "Alle Antworten richtig! Das Rezept gehört dir.",
+      btn_lose_title: "😬 Nicht ganz!",
+      btn_lose_msg: "Du brauchtest {needed} richtige, aber hattest {got}. Versuche es nochmal!",
+      btn_score: "Richtig: {got} / {total}",
+      btn_question_fruit: "🍓 Welche ist {target}?",
+      btn_question_number: "Wähle die Zahl: {target}",
+      retry: "Nochmal",
+    }
+  };
+
+  /* ====================================================
+     RECIPE DATA
+  ==================================================== */
+  const CAKES = [
+    {
+      id: "sjokolade",
+      icon: "🎂",
+      game: "reaction",  // use reaction game
+      names: { no: "Sjokoladekake", en: "Chocolate Cake", es: "Pastel de Chocolate", de: "Schokoladenkuchen" },
+      descs: { no: "Rik og fløyelsmyk!", en: "Rich and velvety!", es: "¡Rica y aterciopelada!", de: "Reich und samtig!" },
+      ingredients: {
+        no: ["200g smør","200g mørk sjokolade","200g sukker","4 egg","150g hvetemel","2 ts bakepulver","1 klype salt"],
+        en: ["200g butter","200g dark chocolate","200g sugar","4 eggs","150g flour","2 tsp baking powder","1 pinch salt"],
+        es: ["200g mantequilla","200g chocolate negro","200g azúcar","4 huevos","150g harina","2 cdta levadura","1 pizca sal"],
+        de: ["200g Butter","200g Zartbitterschokolade","200g Zucker","4 Eier","150g Mehl","2 TL Backpulver","1 Prise Salz"]
+      },
+      steps: {
+        no: ["Smelt smør og sjokolade i vannbad. Avkjøl litt.","Rør inn sukker, deretter eggene ett om gangen.","Sikt inn mel, bakepulver og salt.","Hell i smurt form og stek ved 175 °C i 30–35 min.","Avkjøl og topp gjerne med ganache!"],
+        en: ["Melt butter and chocolate in a double boiler. Let cool slightly.","Stir in sugar, then eggs one at a time.","Sift in flour, baking powder, and salt.","Pour into a greased tin and bake at 175 °C for 30–35 min.","Cool and top with ganache if desired!"],
+        es: ["Derrite la mantequilla y el chocolate al baño María. Deja enfriar un poco.","Añade el azúcar y luego los huevos uno a uno.","Tamiza la harina, la levadura y la sal.","Vierte en molde engrasado y hornea a 175 °C 30–35 min.","¡Enfría y cubre con ganache si quieres!"],
+        de: ["Butter und Schokolade im Wasserbad schmelzen. Leicht abkühlen lassen.","Zucker einrühren, dann Eier einzeln hinzufügen.","Mehl, Backpulver und Salz einsieben.","In gefettete Form füllen und bei 175 °C 30–35 Min. backen.","Abkühlen und mit Ganache toppen!"]
+      }
+    },
+    {
+      id: "vanilje",
+      icon: "🍰",
+      game: "buttons",  // use button game
+      names: { no: "Vaniljekake", en: "Vanilla Cake", es: "Pastel de Vainilla", de: "Vanillekuchen" },
+      descs: { no: "Lys og luftig klassiker!", en: "Light and airy classic!", es: "¡Clásico suave y esponjoso!", de: "Leichter, luftiger Klassiker!" },
+      ingredients: {
+        no: ["250g hvetemel","200g sukker","125g smør","2 egg","200ml melk","1 ts vaniljeekstrakt","2 ts bakepulver"],
+        en: ["250g flour","200g sugar","125g butter","2 eggs","200ml milk","1 tsp vanilla extract","2 tsp baking powder"],
+        es: ["250g harina","200g azúcar","125g mantequilla","2 huevos","200ml leche","1 cdta extracto vainilla","2 cdta levadura"],
+        de: ["250g Mehl","200g Zucker","125g Butter","2 Eier","200ml Milch","1 TL Vanilleextrakt","2 TL Backpulver"]
+      },
+      steps: {
+        no: ["Pisk smør og sukker til lyst og luftig.","Tilsett egg og vanilje. Pisk godt.","Veksle mellom å tilsette mel og melk – start og avslutt med mel.","Hell i form og stek ved 180 °C i 25–30 min.","Avkjøl og pynt med smørkrem!"],
+        en: ["Beat butter and sugar until light and fluffy.","Add eggs and vanilla. Beat well.","Alternate adding flour and milk, starting and ending with flour.","Pour into tin and bake at 180 °C for 25–30 min.","Cool and decorate with buttercream!"],
+        es: ["Bate la mantequilla y el azúcar hasta que esté esponjoso.","Añade los huevos y la vainilla. Bate bien.","Alterna la harina y la leche, comenzando y terminando con harina.","Vierte en molde y hornea a 180 °C 25–30 min.","¡Enfría y decora con crema de mantequilla!"],
+        de: ["Butter und Zucker cremig rühren.","Eier und Vanille hinzufügen. Gut rühren.","Mehl und Milch abwechselnd einrühren.","In Form füllen und bei 180 °C 25–30 Min. backen.","Abkühlen und mit Buttercreme dekorieren!"]
+      }
+    },
+    {
+      id: "jordbaer",
+      icon: "🧁",
+      game: "reaction",
+      names: { no: "Jordbærkake", en: "Strawberry Cake", es: "Pastel de Fresa", de: "Erdbeerkuchen" },
+      descs: { no: "Frisk og sommersøt!", en: "Fresh and summery sweet!", es: "¡Fresco y dulce de verano!", de: "Frisch und sommerlich süß!" },
+      ingredients: {
+        no: ["300g hvetemel","200g sukker","150g smør","3 egg","150ml rømme","1 ts bakepulver","250g jordbær","2 dl fløte til krem"],
+        en: ["300g flour","200g sugar","150g butter","3 eggs","150ml sour cream","1 tsp baking powder","250g strawberries","200ml cream"],
+        es: ["300g harina","200g azúcar","150g mantequilla","3 huevos","150ml crema agria","1 cdta levadura","250g fresas","200ml nata"],
+        de: ["300g Mehl","200g Zucker","150g Butter","3 Eier","150ml Sauerrahm","1 TL Backpulver","250g Erdbeeren","200ml Sahne"]
+      },
+      steps: {
+        no: ["Pisk smør og sukker luftig. Tilsett egg ett om gangen.","Bland inn rømme.","Sikt inn mel og bakepulver og vend forsiktig inn.","Stek ved 175 °C i 30 min. Avkjøl helt.","Pisk fløten stiv og dekk kaken. Topp med friske jordbær!"],
+        en: ["Beat butter and sugar until fluffy. Add eggs one at a time.","Mix in sour cream.","Sift flour and baking powder and fold gently.","Bake at 175 °C for 30 min. Cool completely.","Whip cream and cover the cake. Top with fresh strawberries!"],
+        es: ["Bate mantequilla y azúcar. Añade huevos uno a uno.","Incorpora la crema agria.","Tamiza la harina y la levadura y mezcla suavemente.","Hornea a 175 °C 30 min. Deja enfriar completamente.","¡Monta la nata, cubre y decora con fresas!"],
+        de: ["Butter und Zucker cremig schlagen. Eier einzeln einrühren.","Sauerrahm einrühren.","Mehl und Backpulver einsieben und unterheben.","Bei 175 °C 30 Min. backen. Vollständig abkühlen.","Sahne steif schlagen, Kuchen bedecken und mit Erdbeeren toppen!"]
+      }
+    }
+  ];
+
+  /* ====================================================
+     STATE
+  ==================================================== */
+  let currentLang = localStorage.getItem('kake_lang') || 'no';
+  let unlockedCakes = JSON.parse(localStorage.getItem('kake_unlocked') || '[]');
+  let currentCakeId = null;
+  let currentScreen = 'main';
+
+  // Reaction game state
+  let reactionState = 'idle'; // idle | waiting | ready | done
+  let reactionTimeout = null;
+  let reactionStart = null;
+  const REACTION_WIN_MS = 600;
+
+  // Button game state
+  const BTN_TOTAL = 4;
+  const BTN_NEED = 3;
+  let btnScore = 0;
+  let btnRound = 0;
+  let btnAnswered = false;
+
+  /* ====================================================
+     LANGUAGE
+  ==================================================== */
+  function t(key) {
+    return (T[currentLang] && T[currentLang][key]) || T['no'][key] || key;
+  }
+
+  function setLang(lang) {
+    currentLang = lang;
+    localStorage.setItem('kake_lang', lang);
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      if (b.textContent.toLowerCase().includes(lang)) b.classList.add('active');
+    });
+    updateAllI18n();
+    renderCakeList();
+    // If on recipe screen, re-render
+    if (currentScreen === 'recipe' && currentCakeId) showRecipe(currentCakeId);
+    if (currentScreen === 'game' && currentCakeId) updateGameLabels();
+  }
+
+  function updateAllI18n() {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    // Update lang buttons highlight
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      b.classList.remove('active');
+      if (b.getAttribute('onclick').includes(`'${currentLang}'`)) b.classList.add('active');
+    });
+  }
+
+  /* ====================================================
+     SCREEN NAVIGATION
+  ==================================================== */
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+    currentScreen = id;
+    window.scrollTo(0, 0);
+  }
+
+  function goHome() {
+    clearGameState();
+    showScreen('main');
+    renderCakeList();
+  }
+
+  /* ====================================================
+     CAKE LIST
+  ==================================================== */
+  function renderCakeList() {
+    const container = document.getElementById('cake-list');
+    container.innerHTML = '';
+    CAKES.forEach(cake => {
+      const isUnlocked = unlockedCakes.includes(cake.id);
+      const card = document.createElement('div');
+      card.className = 'cake-card' + (isUnlocked ? '' : ' locked');
+      card.innerHTML = `
+        <div class="cake-icon">${cake.icon}</div>
+        <div class="cake-info">
+          <h2>${cake.names[currentLang]}</h2>
+          <p>${isUnlocked ? t('unlocked') : t('locked')}</p>
+        </div>
+        <div class="cake-badge ${isUnlocked ? 'unlocked' : 'locked-icon'}">
+          ${isUnlocked ? '✅' : '🔒'}
+        </div>
+      `;
+      card.onclick = () => isUnlocked ? showRecipe(cake.id) : startGameFor(cake.id);
+      container.appendChild(card);
+    });
+  }
+
+  /* ====================================================
+     RECIPE
+  ==================================================== */
+  function showRecipe(cakeId) {
+    const cake = CAKES.find(c => c.id === cakeId);
+    currentCakeId = cakeId;
+    document.getElementById('recipe-icon').textContent = cake.icon;
+    document.getElementById('recipe-name').textContent = cake.names[currentLang];
+    // Ingredients
+    const ul = document.getElementById('recipe-ingredients');
+    ul.innerHTML = cake.ingredients[currentLang].map(i => `<li>${i}</li>`).join('');
+    // Steps
+    const stepsDiv = document.getElementById('recipe-steps');
+    stepsDiv.innerHTML = cake.steps[currentLang].map((s, i) =>
+      `<div class="step"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`
+    ).join('');
+    // Update static i18n labels
+    updateAllI18n();
+    showScreen('recipe');
+  }
+
+  /* ====================================================
+     MINIGAME: START
+  ==================================================== */
+  function startGameFor(cakeId) {
+    currentCakeId = cakeId;
+    clearGameState();
+    showScreen('game');
+    updateGameLabels();
+    startGame();
+  }
+
+  function updateGameLabels() {
+    const cake = CAKES.find(c => c.id === currentCakeId);
+    document.getElementById('game-for-label').textContent =
+      t('unlock_to') + ' ' + cake.names[currentLang];
+    updateAllI18n();
+  }
+
+  function startGame() {
+    const cake = CAKES.find(c => c.id === currentCakeId);
+    document.getElementById('game-result').classList.add('hidden');
+    if (cake.game === 'reaction') startReactionGame();
+    else startButtonGame();
+  }
+
+  /* ====================================================
+     MINIGAME: REACTION
+  ==================================================== */
+  function startReactionGame() {
+    document.getElementById('game-buttons').classList.add('hidden');
+    const area = document.getElementById('game-reaction');
+    area.classList.remove('hidden');
+
+    const el = document.getElementById('reaction-area');
+    const txt = document.getElementById('reaction-text');
+    const timer = document.getElementById('reaction-timer');
+    document.getElementById('reaction-instruction').textContent = t('reaction_instruction');
+
+    el.className = 'waiting';
+    txt.textContent = t('reaction_wait');
+    timer.textContent = '';
+    reactionState = 'waiting';
+
+    // Random delay 1.5 – 4.5 sec
+    const delay = 1500 + Math.random() * 3000;
+    reactionTimeout = setTimeout(() => {
+      if (reactionState !== 'waiting') return;
+      reactionState = 'ready';
+      el.className = 'ready';
+      txt.textContent = t('reaction_go');
+      reactionStart = Date.now();
+    }, delay);
+  }
+
+  function reactionClick() {
+    if (reactionState === 'idle' || reactionState === 'done') return;
+    if (reactionState === 'waiting') {
+      clearTimeout(reactionTimeout);
+      reactionState = 'done';
+      const el = document.getElementById('reaction-area');
+      el.className = 'too-soon';
+      document.getElementById('reaction-text').textContent = t('reaction_toosoon');
+      setTimeout(() => showGameResult(false, 'reaction'), 1200);
+      return;
+    }
+    if (reactionState === 'ready') {
+      reactionState = 'done';
+      const ms = Date.now() - reactionStart;
+      const el = document.getElementById('reaction-area');
+      document.getElementById('reaction-timer').textContent =
+        t('reaction_time') + ms + t('reaction_ms');
+      if (ms <= REACTION_WIN_MS) {
+        el.style.background = '#b8f0d0';
+        showGameResult(true, 'reaction');
+      } else {
+        el.style.background = '#ffd0d8';
+        showGameResult(false, 'reaction');
+      }
+    }
+  }
+
+  /* ====================================================
+     MINIGAME: BUTTON GAME (pick the correct emoji/number)
+  ==================================================== */
+  const FRUITS = [
+    { no:'jordbær', en:'strawberry', es:'fresa', de:'Erdbeere', emoji:'🍓' },
+    { no:'banan',   en:'banana',     es:'plátano', de:'Banane',    emoji:'🍌' },
+    { no:'eple',    en:'apple',      es:'manzana', de:'Apfel',     emoji:'🍎' },
+    { no:'appelsin',en:'orange',     es:'naranja', de:'Orange',    emoji:'🍊' },
+    { no:'drue',    en:'grape',      es:'uva',     de:'Traube',    emoji:'🍇' },
+    { no:'vannmelon',en:'watermelon',es:'sandía',  de:'Wassermelone', emoji:'🍉' },
+    { no:'ananas',  en:'pineapple',  es:'piña',    de:'Ananas',    emoji:'🍍' },
+    { no:'kirsebær',en:'cherry',     es:'cereza',  de:'Kirsche',   emoji:'🍒' },
+  ];
+  const langToFruitKey = { no:'no', en:'en', es:'es', de:'de' };
+
+  function startButtonGame() {
+    document.getElementById('game-reaction').classList.add('hidden');
+    const area = document.getElementById('game-buttons');
+    area.classList.remove('hidden');
+    btnScore = 0;
+    btnRound = 0;
+    nextBtnRound();
+  }
+
+  function nextBtnRound() {
+    if (btnRound >= BTN_TOTAL) {
+      showGameResult(btnScore >= BTN_NEED, 'buttons');
+      return;
+    }
+    btnAnswered = false;
+    const progress = document.getElementById('btn-progress');
+    progress.style.width = (btnRound / BTN_TOTAL * 100) + '%';
+
+    // Pick 4 random fruits, one is the target
+    const shuffled = [...FRUITS].sort(() => Math.random() - 0.5).slice(0, 4);
+    const target = shuffled[Math.floor(Math.random() * shuffled.length)];
+    const lk = langToFruitKey[currentLang];
+    const question = t('btn_question_fruit').replace('{target}', target[lk]);
+    document.getElementById('btn-game-question').textContent = question;
+    document.getElementById('btn-game-score').textContent =
+      t('btn_score').replace('{got}', btnScore).replace('{total}', BTN_TOTAL);
+
+    const grid = document.getElementById('btn-options');
+    grid.innerHTML = '';
+    shuffled.forEach(fruit => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-game-option';
+      btn.textContent = fruit.emoji;
+      btn.onclick = () => {
+        if (btnAnswered) return;
+        btnAnswered = true;
+        const correct = fruit.emoji === target.emoji;
+        btn.classList.add(correct ? 'correct' : 'wrong');
+        if (correct) {
+          btnScore++;
+          document.getElementById('btn-game-score').textContent =
+            t('btn_score').replace('{got}', btnScore).replace('{total}', BTN_TOTAL);
+        }
+        setTimeout(() => { btnRound++; nextBtnRound(); }, 700);
+      };
+      grid.appendChild(btn);
+    });
+  }
+
+  /* ====================================================
+     GAME RESULT
+  ==================================================== */
+  function showGameResult(won, gameType) {
+    const resultEl = document.getElementById('game-result');
+    resultEl.classList.remove('hidden', 'win', 'lose');
+    resultEl.classList.add(won ? 'win' : 'lose');
+
+    const title = document.getElementById('result-title');
+    const msg = document.getElementById('result-msg');
+    const retryBtn = document.getElementById('result-retry-btn');
+    retryBtn.textContent = t('retry');
+
+    if (won) {
+      title.textContent = gameType === 'reaction' ? t('reaction_win_title') : t('btn_win_title');
+      msg.textContent = gameType === 'reaction' ? t('reaction_win_msg') : t('btn_win_msg');
+      unlockCake(currentCakeId);
+      spawnConfetti();
+    } else {
+      title.textContent = gameType === 'reaction' ? t('reaction_lose_title') : t('btn_lose_title');
+      if (gameType === 'buttons') {
+        msg.textContent = t('btn_lose_msg').replace('{needed}', BTN_NEED).replace('{got}', btnScore);
+      } else {
+        msg.textContent = t('reaction_lose_msg');
+      }
+    }
+  }
+
+  function unlockCake(id) {
+    if (!unlockedCakes.includes(id)) {
+      unlockedCakes.push(id);
+      localStorage.setItem('kake_unlocked', JSON.stringify(unlockedCakes));
+    }
+  }
+
+  function clearGameState() {
+    clearTimeout(reactionTimeout);
+    reactionState = 'idle';
+    reactionStart = null;
+    ['game-reaction','game-buttons','game-result'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+  }
+
+  /* ====================================================
+     CONFETTI
+  ==================================================== */
+  const CONFETTI_COLORS = ['#f0a0c8','#c8a0f0','#a0d8c8','#f0d0a0','#a0c8f0','#f0f0a0'];
+  function spawnConfetti() {
+    const container = document.getElementById('confetti-container');
+    container.innerHTML = '';
+    for (let i = 0; i < 60; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+      piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+      piece.style.animationDelay = (Math.random() * 0.8) + 's';
+      piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+      container.appendChild(piece);
+    }
+    setTimeout(() => { container.innerHTML = ''; }, 4000);
+  }
+
+  /* ====================================================
+     INIT
+  ==================================================== */
+  function init() {
+    updateAllI18n();
+    renderCakeList();
+  }
+
+  init();
+</script>
+</body>
+</html>
